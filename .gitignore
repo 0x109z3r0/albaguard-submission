@@ -1,0 +1,30 @@
+# Node modules
+/node_modules
+
+# Compilation output
+/dist
+
+# Hardhat build artifacts
+/artifacts
+
+# Hardhat compilation (v2) support directory
+/cache
+
+# Typechain output
+/types
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Hardhat coverage reports
+/coverage
+
+# Ignition deployment records for local/ephemeral networks only.
+# Real network deployments (e.g. sepolia) SHOULD be committed for provenance,
+# so this only excludes the local Hardhat node's chain id (31337).
+/ignition/deployments/chain-31337
+
+# 발표 캡처의 구버전(verify 전·자르기 전) 백업 — 디스크에만 보관
+/발표/캡처/_미사용

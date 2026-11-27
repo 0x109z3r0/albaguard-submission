@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlbaGuard - 청소년 아르바이트 노동권익 보호 플랫폼</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0c12;
+    --bg-elevated: #12151e;
+    --border: rgba(255,255,255,0.08);
+    --text: #f2f4f8;
+    --text-dim: #8b93a7;
+    --accent: #39e6c0;
+    --accent2: #7c5cff;
+    --danger: #ff5d6c;
+    --ok: #39e6c0;
+  }
+  body {
+    font-family: 'Pretendard', system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: rgba(10,12,18,0.85); backdrop-filter: blur(8px); z-index: 10;
+  }
+  .logo { display:flex; align-items:center; gap:8px; font-weight:800; font-size:18px; letter-spacing:-0.02em; }
+  .logo svg { flex-shrink:0; }
+  nav a { margin-left: 28px; font-size:14px; color: var(--text-dim); text-decoration:none; }
+  nav a:hover { color: var(--text); }
+
+  .hero { text-align:center; padding: 100px 24px 80px; position:relative; overflow:hidden; }
+  .hero::before {
+    content:''; position:absolute; top:-120px; left:50%; transform:translateX(-50%);
+    width:560px; height:560px; background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity:0.15; filter: blur(60px); pointer-events:none;
+  }
+  .badge {
+    display:inline-flex; align-items:center; gap:8px; padding:6px 16px; border-radius:999px;
+    background: rgba(255,255,255,0.05); border:1px solid var(--border);
+    font-size:12px; font-weight:600; letter-spacing:0.03em; color: var(--text-dim); margin-bottom:24px;
+    position:relative;
+  }
+  .dot { width:6px; height:6px; border-radius:50%; background: var(--accent); }
+  h1 { font-size: clamp(32px,5vw,52px); font-weight:800; letter-spacing:-0.02em; max-width:760px; margin:0 auto 20px; position:relative; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { max-width:560px; margin:0 auto; color: var(--text-dim); font-size:17px; position:relative; }
+
+  section { padding: 72px 24px; border-top: 1px solid var(--border); }
+  .section-head { text-align:center; max-width:600px; margin: 0 auto 44px; }
+  .section-head .kicker { font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color: var(--accent); margin-bottom:12px; display:block; }
+  .section-head h2 { font-size: clamp(24px,3vw,32px); font-weight:700; letter-spacing:-0.01em; margin-bottom:12px; }
+  .section-head p { color: var(--text-dim); font-size:15px; }
+
+  .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; max-width:900px; margin:0 auto; }
+  .stat-card { background: var(--bg-elevated); border:1px solid var(--border); border-radius:16px; padding:28px; text-align:center; }
+  .stat-card .num { font-size:32px; font-weight:800; color: var(--accent); margin-bottom:6px; }
+  .stat-card .label { font-size:13px; color: var(--text-dim); }
+
+  .panel { background: var(--bg-elevated); border:1px solid var(--border); border-radius:20px; padding:36px; max-width:640px; margin:0 auto; }
+  .field { margin-bottom:18px; }
+  .field label { display:block; font-size:13px; font-weight:600; color: var(--text-dim); margin-bottom:8px; }
+  .field input[type="number"] {
+    width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--border);
+    background: #0a0c12; color: var(--text); font-size:15px; font-family:inherit;
+  }
+  .field input[type="number"]:focus { outline:none; border-color: var(--accent); }
+  .checkbox-row { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+  .checkbox-row input { width:18px; height:18px; accent-color: var(--accent); }
+  .checkbox-row label { font-size:14px; color: var(--text); }
+
+  .btn {
+    width:100%; padding:14px; border-radius:10px; border:none; cursor:pointer;
+    background: var(--accent); color:#0a0c12; font-weight:700; font-size:15px; font-family:inherit;
+    transition: transform .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.secondary { background: var(--accent2); color:#fff; margin-top:10px; }
+
+  .result { margin-top:24px; display:none; }
+  .result.show { display:block; }
+  .result-item {
+    display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border-radius:12px; margin-bottom:10px; font-size:14px;
+  }
+  .result-item.violation { background: rgba(255,93,108,0.1); border:1px solid rgba(255,93,108,0.3); }
+  .result-item.ok { background: rgba(57,230,192,0.1); border:1px solid rgba(57,230,192,0.3); }
+  .result-item .icon { flex-shrink:0; margin-top:2px; }
+  .result-item .title { font-weight:700; margin-bottom:2px; }
+  .result-item .desc { color: var(--text-dim); }
+
+  .ledger { max-width:640px; margin: 24px auto 0; }
+  .ledger-item {
+    background: var(--bg-elevated); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; margin-bottom:10px; font-size:13px;
+  }
+  .ledger-item .row1 { display:flex; justify-content:space-between; margin-bottom:6px; }
+  .ledger-item .amount { color: var(--accent); font-weight:700; }
+  .ledger-item .hash { color: var(--text-dim); font-family: 'Courier New', monospace; word-break: break-all; }
+
+  .features { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; max-width:1000px; margin:0 auto; }
+  .feature-card { background: var(--bg-elevated); border:1px solid var(--border); border-radius:16px; padding:28px; }
+  .feature-card .icon { width:40px; height:40px; border-radius:10px; background: rgba(57,230,192,0.15); display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
+  .feature-card h3 { font-size:16px; font-weight:700; margin-bottom:8px; }
+  .feature-card p { font-size:13.5px; color: var(--text-dim); }
+
+  footer { padding:36px 24px; text-align:center; color: var(--text-dim); font-size:13px; border-top:1px solid var(--border); }
+
+  @media (max-width: 720px) {
+    .stat-grid, .features { grid-template-columns:1fr; }
+    nav { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" stroke="#39e6c0" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    AlbaGuard
+  </div>
+  <nav>
+    <a href="#problem">문제</a>
+    <a href="#ai-demo">AI 위반 탐지</a>
+    <a href="#chain-demo">자동 정산</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <span class="badge"><span class="dot"></span>Web3.0 Project — 청소년 노동권 보호</span>
+  <h1>알바생의 시급, <span>더 이상 속지 마세요</span></h1>
+  <p class="lead">AI가 근로계약서와 급여명세서에서 위반 사항을 자동으로 찾아내고, 블록체인 스마트 컨트랙트가 정확한 시급과 주휴수당을 위변조 없이 계산·기록합니다.</p>
+</div>
+
+<section id="problem">
+  <div class="section-head">
+    <span class="kicker">Problem</span>
+    <h2>현장에서 반복되는 문제</h2>
+    <p>근로계약서 미작성, 최저임금 미지급, 주휴수당 누락은 청소년 아르바이트 현장에서 가장 흔한 부당노동행위입니다.</p>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="num">1</div>
+      <div class="label">근로계약서 미작성</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">2</div>
+      <div class="label">최저임금 미지급</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">3</div>
+      <div class="label">주휴수당 누락</div>
+    </div>
+  </div>
+</section>
+
+<section id="ai-demo">
+  <div class="section-head">
+    <span class="kicker">[AI] 위반 탐지 데모</span>
+    <h2>내 알바, 위반 사항이 있을까?</h2>
+    <p>실제 계약 조건을 입력하면 최저임금 및 주휴수당 위반 여부를 자동으로 검사합니다.</p>
+  </div>
+  <div class="panel">
+    <div class="field">
+      <label>① 근로계약서·급여명세서 사진 업로드 (실제 OCR 문자 인식)</label>
+      <input type="file" id="contractImage" accept="image/*" style="width:100%; font-size:13px; color:var(--text-dim);">
+      <button class="btn" style="margin-top:10px;" onclick="runOcr()">이미지에서 자동 인식 (OCR)</button>
+      <p id="ocrStatus" style="font-size:13px; color:var(--text-dim); margin-top:10px;"></p>
+      <pre id="ocrText" style="display:none; white-space:pre-wrap; word-break:break-all; font-size:12px; color:var(--text-dim); background:#0a0c12; border:1px solid var(--border); border-radius:8px; padding:12px; margin-top:10px; max-height:160px; overflow:auto;"></pre>
+    </div>
+    <hr style="border:none; border-top:1px solid var(--border); margin:24px 0;">
+    <div class="field">
+      <label>② 확인 및 수정 — 실제 지급받는 시급 (원)</label>
+      <input type="number" id="paidWage" placeholder="예: 9500" value="9500">
+    </div>
+    <div class="field">
+      <label>주간 근무시간 (시간)</label>
+      <input type="number" id="weeklyHours" placeholder="예: 20" value="20">
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="contractWritten">
+      <label for="contractWritten">근로계약서를 서면으로 작성했다</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="holidayPayGiven">
+      <label for="holidayPayGiven">주휴수당을 별도로 지급받고 있다</label>
+    </div>
+    <button class="btn" onclick="runAiCheck()">AI 위반 탐지 실행</button>
+    <div class="result" id="aiResult"></div>
+    <div class="result" id="clauseResult"></div>
+    <p id="aiToChainSyncNote" style="display:none; font-size:13px; color:var(--accent); margin-top:14px; font-weight:600;"></p>
+  </div>
+  <p style="text-align:center; font-size:12px; color:var(--text-dim); margin-top:16px;">
+    * 2026년 최저시급 10,320원 기준 (고용노동부 고시, 2026.1.1. 시행).
+    OCR은 브라우저에서 <a href="https://github.com/naptha/tesseract.js" target="_blank" style="color:var(--accent);">Tesseract.js</a>를 사용해 실제로 이미지의 문자를 인식하며,
+    인식된 텍스트에서 시급·근무시간을 정규식으로 추출해 아래 입력칸을 자동으로 채웁니다. 인식이 부정확하면 직접 수정할 수 있습니다.
+    독소조항 탐지는 문자 바이그램 기반 나이브 베이즈 분류기(<code>scripts/train-clause-classifier.mjs</code>로 학습, held-out 테스트 6/6 통과)로 각 문장의 불공정 확률을 계산합니다.
+  </p>
+</section>
+
+<section id="chain-demo">
+  <div class="section-head">
+    <span class="kicker">[블록체인] 실제 스마트 컨트랙트 연동</span>
+    <h2>스마트 컨트랙트로 정확하게 정산</h2>
+    <p>지갑을 연결하면 실제로 배포된 AlbaGuard 스마트 컨트랙트를 호출해 급여를 계산하고 온체인에 기록합니다.</p>
+  </div>
+  <div class="panel">
+    <div class="field">
+      <button class="btn" id="connectBtn" onclick="connectWallet()">🦊 지갑 연결 (MetaMask)</button>
+      <p id="walletStatus" style="font-size:13px; color:var(--text-dim); margin-top:10px;">지갑이 연결되지 않았습니다.</p>
+    </div>
+    <div class="field">
+      <label>근로자 지갑 주소 (정산받을 주소)</label>
+      <input type="text" id="workerAddress" placeholder="알바생 지갑 주소를 붙여넣으세요 (0x...)" value="0x2705Ea26735bDD04B44789D8C7d41cFE0336632E">
+      <p style="font-size:12px; color:var(--text-dim); margin-top:6px;">
+        ⚠️ 고용주 계정이 아닌 <b>근로자 본인 계정</b>이어야 합니다. 분쟁 신고는 이 주소로 로그인해서 해야 같은 (고용주, 근로자) 쌍이 됩니다.
+      </p>
+    </div>
+    <div class="field">
+      <label>정상 시급 (원)</label>
+      <input type="number" id="chainWage" placeholder="예: 10320" value="10320">
+    </div>
+    <div class="field">
+      <label>이번 주 근무시간 (시간)</label>
+      <input type="number" id="chainHours" placeholder="예: 20" value="20">
+    </div>
+    <button class="btn secondary" id="settleBtn" onclick="runChainSettle()" disabled>스마트 컨트랙트 실행 → 온체인 기록</button>
+    <div class="result" id="chainResult"></div>
+  </div>
+  <div class="ledger" id="ledger"></div>
+  <p style="text-align:center; font-size:12px; color:var(--text-dim); margin-top:16px; max-width:640px; margin-left:auto; margin-right:auto;">
+    * 로컬 데모 방법: ① <code>npx hardhat node</code> 실행 → ② <code>npx hardhat ignition deploy ignition/modules/AlbaGuard.ts --network localhost</code>로 배포
+    → ③ MetaMask에 RPC <code>http://127.0.0.1:8545</code>, 체인ID <code>31337</code>인 네트워크를 추가하고 하드햇 노드가 출력하는 테스트 계정을 가져와 연결.
+    자세한 방법은 <code>web3/contract-config.js</code> 상단 주석 참고.
+  </p>
+</section>
+
+<section id="dispute-demo">
+  <div class="section-head">
+    <span class="kicker">[AI × 블록체인] 판정 결과의 자동 온체인 집행</span>
+    <h2>AI가 찾은 문제, 화면 경고로 끝나지 않습니다</h2>
+    <p>AI가 계산한 불공정 확률이 임계값(60%) 이상이면, 그 판정 자체를 온체인에 영구 기록하고 스마트 컨트랙트의 정산 방식을 자동으로 바꿉니다 — 고용주에게 바로 지급되던 돈이, 노동청(관리자) 승인 전까지 에스크로에 강제로 묶입니다.</p>
+  </div>
+  <div class="panel">
+    <div class="field">
+      <label>① 이번 AI 판정에서 나온 불공정 확률</label>
+      <p id="disputeScoreDisplay" style="font-size:14px; color:var(--text-dim);">아직 [AI 위반 탐지 실행]을 하지 않았습니다.</p>
+    </div>
+    <div class="field">
+      <label>② 신고 대상 고용주 지갑 주소</label>
+      <input type="text" id="disputeEmployerAddress" placeholder="0x..." value="0xdC8794a0E1a7497a59A2CE9916BB9081E5077A65">
+    </div>
+    <button class="btn" id="flagDisputeBtn" onclick="runFlagDispute()" disabled>온체인에 분쟁 신고 (지갑 필요)</button>
+    <div class="result" id="disputeResult"></div>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:28px 0;">
+
+    <div class="field">
+      <label>③ 현재 분쟁/에스크로 상태 조회</label>
+      <button class="btn ghost" style="background:transparent; border:1px solid var(--border); color:var(--text);" onclick="checkDisputeStatus()">상태 새로고침</button>
+      <div id="disputeStatusBox" style="margin-top:14px;"></div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:28px 0;">
+
+    <div class="field">
+      <label>④ 관리자(노동청) 전용 — 에스크로 해제</label>
+      <input type="text" id="releaseWorkerAddress" placeholder="보관금을 받을 근로자 주소 (0x...)" value="0x2705Ea26735bDD04B44789D8C7d41cFE0336632E" style="margin-bottom:10px;">
+      <button class="btn secondary" onclick="runReleaseEscrow()">에스크로 해제 (admin만 가능)</button>
+    </div>
+    <div class="result" id="releaseResult"></div>
+  </div>
+  <p style="text-align:center; font-size:12px; color:var(--text-dim); margin-top:16px; max-width:640px; margin-left:auto; margin-right:auto;">
+    * 신뢰 모델에 대한 정직한 안내: 불공정 확률 자체는 근로자가 제출하는 주장(assertion)이며, AI 추론 과정을 온체인에서 암호학적으로 증명하지는 않습니다(zk-ML 아님). 대신 "누가·언제·어떤 문서에 대해·어떤 점수를 주장했는지"가 위변조 불가능하게 기록되고, 그 기록이 스마트 컨트랙트의 실행 경로 자체를 바꾼다는 점이 핵심입니다.
+  </p>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="kicker">How it works</span>
+    <h2>이렇게 동작합니다</h2>
+  </div>
+  <div class="features">
+    <div class="feature-card">
+      <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 8l-5 4 5 4M15 8l5 4-5 4" stroke="#39e6c0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h3>실제 OCR 문자 인식</h3>
+      <p>Tesseract.js로 계약서·명세서 이미지의 문자를 실제로 인식하고, 추출된 텍스트에서 시급·근무조건을 찾아 최저임금 위반 여부를 자동 검사합니다.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l9 5-9 5-9-5 9-5z" stroke="#39e6c0" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l9 5 9-5" stroke="#39e6c0" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <h3>스마트 컨트랙트 정산</h3>
+      <p>근무시간 데이터와 연동된 스마트 컨트랙트가 시급과 주휴수당을 자동으로 정확히 계산합니다.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="#39e6c0" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 7.5-2" stroke="#39e6c0" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <h3>위변조 불가능한 기록</h3>
+      <p>모든 근무·정산 내역은 온체인에 기록되어 사업주가 임의로 수정하거나 삭제할 수 없습니다.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 AlbaGuard — Web3.0 Class Project
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script src="web3/contract-config.js"></script>
+<script src="web3/clause-classifier-model.js"></script>
+<script>
+  const MIN_WAGE_2026 = 10320; // 2026년 확정 최저시급 (고용노동부 고시, 2026.1.1. 시행)
+
+  // 이 데모가 연결되어야 하는 네트워크. contract-config.js의 주소가 배포된 체인과 반드시 같아야 한다.
+  // 로컬 체인(`npx hardhat node`)으로 시연하려면 id: 31337n, hex: '0x7a69', name: '로컬 Hardhat'으로 바꾸고
+  // contract-config.js의 address도 로컬 배포 주소로 교체할 것.
+  const EXPECTED_CHAIN = { id: 11155111n, hex: '0xaa36a7', name: 'Sepolia 테스트넷' };
+
+  let lastOcrText = ''; // 마지막으로 OCR 인식된 원문 (독소조항 분류에 사용)
+  let lastDisputeScoreBps = 0; // 마지막 AI 판정에서 나온 최고 불공정 확률 (만분율, bps)
+  let lastDocumentHash = null; // 위 텍스트의 keccak256 해시 (온체인 분쟁 신고에 사용)
+
+  // scripts/train-clause-classifier.mjs의 bigrams()/predict()와 동일한 로직
+  // 유니그램+바이그램 특징 (학습 스크립트의 tokens()와 동일)
+  function clauseBigrams(text) {
+    const cleaned = text.replace(/[\s.,!?~:：;()"'0-9]/g, '');
+    const grams = [];
+    for (let i = 0; i < cleaned.length; i++) {
+      grams.push(cleaned[i]); // 1글자
+      if (i < cleaned.length - 1) grams.push(cleaned.slice(i, i + 2)); // 2글자
+    }
+    return grams;
+  }
+
+  function classifyClause(text) {
+    const model = window.CLAUSE_CLASSIFIER_MODEL;
+    const grams = clauseBigrams(text);
+    const scores = {};
+    for (const label of [0, 1]) {
+      let score = Math.log(model.priors[label]);
+      const unseenLogProb = Math.log(1 / (model.classTotalWords[label] + model.vocabSize));
+      for (const g of grams) {
+        const known = model.logLikelihood[label][g];
+        score += known !== undefined ? known : unseenLogProb;
+      }
+      scores[label] = score;
+    }
+    const T = model.temperature || 1; // 과신 완화용 온도 스케일링
+    const unfairProb = 1 / (1 + Math.exp((scores[0] - scores[1]) / T));
+    return unfairProb;
+  }
+
+  async function runOcr() {
+    const fileInput = document.getElementById('contractImage');
+    const statusEl = document.getElementById('ocrStatus');
+    const textEl = document.getElementById('ocrText');
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+      statusEl.textContent = '먼저 이미지를 선택하세요.';
+      statusEl.style.color = 'var(--danger)';
+      return;
+    }
+
+    const file = fileInput.files[0];
+    statusEl.textContent = 'OCR 엔진 로딩 및 문자 인식 중... (이미지 크기에 따라 수 초~수십 초 소요)';
+    statusEl.style.color = 'var(--text-dim)';
+    lastOcrText = ''; // 이번 실행이 실패해도 이전 텍스트로 독소조항 분석이 되지 않도록 미리 비움
+
+    try {
+      const { data } = await Tesseract.recognize(file, 'kor+eng', {
+        logger: (m) => {
+          if (m.status && typeof m.progress === 'number') {
+            statusEl.textContent = `${m.status}... (${Math.round(m.progress * 100)}%)`;
+          }
+        },
+      });
+
+      const text = data.text || '';
+      lastOcrText = text;
+      textEl.style.display = 'block';
+      textEl.textContent = text.trim() || '(인식된 텍스트가 없습니다)';
+
+      // 이전 OCR 실행 결과가 남아있으면, 이번 인식이 실패했을 때 "이전 값이 이번 결과인 것처럼"
+      // 오인될 수 있다. 그래서 매번 초기화한 뒤 이번에 찾은 값만 채운다.
+      document.getElementById('paidWage').value = '';
+      document.getElementById('weeklyHours').value = '';
+      document.getElementById('contractWritten').checked = false;
+      document.getElementById('holidayPayGiven').checked = false;
+
+      // 인식된 텍스트에서 시급/근무시간을 정규식으로 추출해 입력칸 자동 채움
+      const wageMatch = text.match(/시\s*급\s*[:：]?\s*([0-9,]{4,7})\s*원?/);
+      const hoursMatch = text.match(/주\s*([0-9]{1,3})\s*시간/);
+
+      if (wageMatch) {
+        document.getElementById('paidWage').value = wageMatch[1].replace(/,/g, '');
+      }
+      if (hoursMatch) {
+        document.getElementById('weeklyHours').value = hoursMatch[1];
+      }
+      // 주휴수당: "단어가 있으면 지급됨"으로 판단하면 안 된다.
+      // "주휴수당 : 별도 지급하지 않음" 같은 문장도 단어는 포함하므로, 그렇게 처리하면
+      // 화면에 "주휴수당 지급 조건 충족"과 "독소조항: 주휴수당 별도 지급하지 않음"이
+      // 동시에 뜨는 모순이 생긴다. 그래서 해당 줄의 부정 표현까지 함께 본다.
+      const holidayMentions = text.match(/주휴수당[^\n]*/g);
+      if (holidayMentions) {
+        const NEGATION = /지급하지\s*않|지급\s*안|미지급|지급\s*불가|지급\s*제외|없음|없다|제외|불포함|안\s*줌|안\s*함|무급/;
+        // 한 줄이라도 "지급 안 함"으로 읽히면 미지급으로 본다 (안전한 쪽으로 판정).
+        const negated = holidayMentions.some((line) => NEGATION.test(line));
+        document.getElementById('holidayPayGiven').checked = !negated;
+      }
+      document.getElementById('contractWritten').checked = true;
+
+      if (wageMatch || hoursMatch) {
+        statusEl.textContent = 'OCR 인식 완료. 아래 값이 이번 인식 결과로 자동 채워졌습니다 — 정확한지 확인 후 실행하세요.';
+        statusEl.style.color = 'var(--ok)';
+      } else {
+        statusEl.textContent = 'OCR 인식은 완료됐지만 시급/근무시간 패턴을 찾지 못해 입력칸을 비워뒀습니다. 아래 값을 직접 입력해 주세요.';
+        statusEl.style.color = 'var(--danger)';
+      }
+    } catch (err) {
+      statusEl.textContent = `OCR 처리 중 오류: ${err.message || err}`;
+      statusEl.style.color = 'var(--danger)';
+    }
+  }
+
+  let provider = null;
+  let signer = null;
+  let contract = null;
+
+  async function connectWallet() {
+    const statusEl = document.getElementById('walletStatus');
+    const settleBtn = document.getElementById('settleBtn');
+    const flagDisputeBtn = document.getElementById('flagDisputeBtn');
+
+    if (typeof window.ethereum === 'undefined') {
+      statusEl.textContent = 'MetaMask가 설치되어 있지 않습니다. 브라우저 확장 프로그램으로 설치 후 다시 시도하세요.';
+      statusEl.style.color = 'var(--danger)';
+      return;
+    }
+
+    try {
+      provider = new ethers.BrowserProvider(window.ethereum);
+      await provider.send('eth_requestAccounts', []);
+      signer = await provider.getSigner();
+      let network = await provider.getNetwork();
+
+      // ── 네트워크 검사 (필수) ────────────────────────────────────
+      // contract-config.js의 주소는 특정 네트워크에만 존재한다. 다른 네트워크에 연결된 채
+      // 트랜잭션을 보내면 MetaMask가 그대로 서명창을 띄우고, 운이 나쁘면 메인넷에서
+      // 실제 수수료를 쓰게 된다. 그래서 여기서 막고 자동 전환을 시도한다.
+      if (network.chainId !== EXPECTED_CHAIN.id) {
+        statusEl.textContent = `${EXPECTED_CHAIN.name} 네트워크로 전환하는 중입니다... (현재 체인ID ${network.chainId})`;
+        statusEl.style.color = 'var(--danger)';
+        try {
+          await window.ethereum.request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: EXPECTED_CHAIN.hex }],
+          });
+          // 전환 후 provider/signer를 다시 만들어야 새 체인이 반영된다.
+          provider = new ethers.BrowserProvider(window.ethereum);
+          signer = await provider.getSigner();
+          network = await provider.getNetwork();
+        } catch (switchErr) {
+          statusEl.innerHTML = `⚠️ <b>${EXPECTED_CHAIN.name} 네트워크로 직접 전환해 주세요.</b> (현재 체인ID ${network.chainId})<br>` +
+            `이 데모의 컨트랙트는 ${EXPECTED_CHAIN.name}에만 배포되어 있습니다. 다른 네트워크에서는 동작하지 않습니다.`;
+          statusEl.style.color = 'var(--danger)';
+          settleBtn.disabled = true;
+          flagDisputeBtn.disabled = true;
+          contract = null;
+          return;
+        }
+      }
+
+      // 전환을 시도했는데도 여전히 다르면 중단한다.
+      if (network.chainId !== EXPECTED_CHAIN.id) {
+        statusEl.innerHTML = `⚠️ <b>아직 ${EXPECTED_CHAIN.name}가 아닙니다</b> (체인ID ${network.chainId}). MetaMask에서 전환 후 다시 연결하세요.`;
+        statusEl.style.color = 'var(--danger)';
+        settleBtn.disabled = true;
+        flagDisputeBtn.disabled = true;
+        contract = null;
+        return;
+      }
+
+      contract = new ethers.Contract(
+        window.ALBA_GUARD_CONFIG.address,
+        window.ALBA_GUARD_CONFIG.abi,
+        signer,
+      );
+
+      const address = await signer.getAddress();
+
+      // 어떤 역할로 연결됐는지 화면에 명시한다. 분쟁은 (고용주, 근로자) 쌍으로 키가 매겨지므로
+      // 신고는 근로자 계정이, 정산은 고용주 계정이 보내야 한다 — 계정을 헷갈리면 흐름이 성립하지 않는다.
+      const employerAddr = document.getElementById('disputeEmployerAddress').value.trim();
+      const workerAddr = document.getElementById('workerAddress').value.trim();
+      let role = '';
+      if (employerAddr && address.toLowerCase() === employerAddr.toLowerCase()) {
+        role = ' · 역할: 고용주/관리자 — 정산·에스크로 해제 가능';
+      } else if (workerAddr && address.toLowerCase() === workerAddr.toLowerCase()) {
+        role = ' · 역할: 근로자 — 분쟁 신고 가능';
+      } else {
+        role = ' · ⚠️ 위에 입력된 고용주/근로자 주소 어느 쪽도 아닙니다';
+      }
+
+      statusEl.textContent = `연결됨: ${address.slice(0, 6)}...${address.slice(-4)} (${EXPECTED_CHAIN.name})${role}`;
+      statusEl.style.color = 'var(--ok)';
+      settleBtn.disabled = false;
+      flagDisputeBtn.disabled = false;
+      flagDisputeBtn.textContent = '온체인에 분쟁 신고';
+    } catch (err) {
+      statusEl.textContent = `지갑 연결 실패: ${err.message || err}`;
+      statusEl.style.color = 'var(--danger)';
+    }
+  }
+
+  function runAiCheck() {
+    const paidWage = Number(document.getElementById('paidWage').value) || 0;
+    const weeklyHours = Number(document.getElementById('weeklyHours').value) || 0;
+    const contractWritten = document.getElementById('contractWritten').checked;
+    const holidayPayGiven = document.getElementById('holidayPayGiven').checked;
+
+    const issues = [];
+
+    if (!contractWritten) {
+      issues.push({ type: 'violation', title: '근로계약서 미작성', desc: '서면 근로계약서 미작성은 근로기준법 위반이며 시정 대상입니다.' });
+    }
+
+    if (paidWage < MIN_WAGE_2026) {
+      const gap = MIN_WAGE_2026 - paidWage;
+      issues.push({ type: 'violation', title: '최저임금 위반', desc: `현재 시급이 최저임금보다 시간당 ${gap.toLocaleString()}원 적게 지급되고 있습니다.` });
+    } else {
+      issues.push({ type: 'ok', title: '최저임금 준수', desc: '지급 시급이 최저임금 이상입니다.' });
+    }
+
+    const eligibleForHolidayPay = weeklyHours >= 15;
+    if (eligibleForHolidayPay && !holidayPayGiven) {
+      const holidayPay = Math.round((Math.min(weeklyHours, 40) / 40) * 8 * paidWage);
+      issues.push({ type: 'violation', title: '주휴수당 미지급 의심', desc: `주 15시간 이상 근무 시 주휴수당 발생 대상입니다. 예상 주휴수당: 약 ${holidayPay.toLocaleString()}원` });
+    } else if (eligibleForHolidayPay) {
+      issues.push({ type: 'ok', title: '주휴수당 지급 조건 충족', desc: '주휴수당을 지급받고 있는 것으로 확인됩니다.' });
+    }
+
+    const box = document.getElementById('aiResult');
+    box.innerHTML = issues.map(i => `
+      <div class="result-item ${i.type}">
+        <span class="icon">${i.type === 'violation' ? '⚠' : '✓'}</span>
+        <div>
+          <div class="title">${i.title}</div>
+          <div class="desc">${i.desc}</div>
+        </div>
+      </div>
+    `).join('');
+    box.classList.add('show');
+
+    // 독소조항 탐지 (나이브 베이즈 분류기) — 마지막 OCR 텍스트를 문장 단위로 나눠 각각 판정
+    const clauseBox = document.getElementById('clauseResult');
+    if (lastOcrText.trim() && window.CLAUSE_CLASSIFIER_MODEL) {
+      const lines = lastOcrText
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.length >= 6); // 너무 짧은 조각은 분류 신뢰도가 낮아 제외
+
+      const allScored = lines.map((line) => ({ line, prob: classifyClause(line) }));
+      const flagged = allScored.filter((r) => r.prob >= 0.6).sort((a, b) => b.prob - a.prob);
+
+      // 문서 전체를 대표하는 점수는 "가장 심각한 문장"의 확률로 정의한다 (평균이 아니라 최댓값 —
+      // 독소조항 하나만 있어도 전체 계약서가 위험하다는 게 실제 취지에 맞음).
+      const maxProb = allScored.length > 0 ? Math.max(...allScored.map((r) => r.prob)) : 0;
+      lastDisputeScoreBps = Math.round(maxProb * 10000);
+      lastDocumentHash = lastOcrText.trim() ? ethers.keccak256(ethers.toUtf8Bytes(lastOcrText)) : null;
+
+      const scoreDisplay = document.getElementById('disputeScoreDisplay');
+      if (scoreDisplay) {
+        if (lastDocumentHash) {
+          scoreDisplay.innerHTML = `최고 불공정 확률 <strong style="color:${maxProb >= 0.6 ? 'var(--danger)' : 'var(--ok)'}">${(maxProb * 100).toFixed(0)}%</strong> (임계값 60% ${maxProb >= 0.6 ? '이상 — 신고 가능' : '미만'}) · 문서 해시: <code style="font-size:11px;">${lastDocumentHash.slice(0, 18)}...</code>`;
+        } else {
+          scoreDisplay.textContent = '아직 [AI 위반 탐지 실행]을 하지 않았습니다.';
+        }
+      }
+
+      if (flagged.length > 0) {
+        clauseBox.innerHTML = `
+          <div class="result-item violation">
+            <span class="icon">⚠</span>
+            <div>
+              <div class="title">독소조항 의심 문장 ${flagged.length}건 발견</div>
+              <div class="desc">${flagged.map((f) => `"${f.line}" (불공정 확률 ${(f.prob * 100).toFixed(0)}%)`).join('<br>')}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        clauseBox.innerHTML = `
+          <div class="result-item ok">
+            <span class="icon">✓</span>
+            <div>
+              <div class="title">독소조항 미발견</div>
+              <div class="desc">인식된 텍스트에서 불공정 조항으로 의심되는 문장을 찾지 못했습니다.</div>
+            </div>
+          </div>
+        `;
+      }
+      clauseBox.classList.add('show');
+    } else {
+      clauseBox.classList.remove('show');
+      clauseBox.innerHTML = '';
+      lastDisputeScoreBps = 0;
+      lastDocumentHash = null;
+    }
+
+    // AI가 확인한 근무시간과, 최저임금 이상으로 보정된 시급을 [블록체인 자동 정산] 섹션에 그대로 반영한다.
+    // (위반 시급 그대로 정산을 시도하면 스마트 컨트랙트가 최저임금 미만이라 거부하므로, 정산액은 항상 최저임금 이상으로 맞춘다)
+    const correctedWage = Math.max(paidWage, MIN_WAGE_2026);
+    document.getElementById('chainWage').value = correctedWage;
+    document.getElementById('chainHours').value = weeklyHours;
+
+    const syncNote = document.getElementById('aiToChainSyncNote');
+    if (syncNote) {
+      syncNote.style.display = 'block';
+      syncNote.textContent = paidWage < MIN_WAGE_2026
+        ? `→ 아래 [블록체인 자동 정산]에 근무시간(${weeklyHours}시간)과 보정된 최저시급(${correctedWage.toLocaleString()}원)이 자동으로 반영되었습니다.`
+        : `→ 아래 [블록체인 자동 정산]에 시급(${correctedWage.toLocaleString()}원)과 근무시간(${weeklyHours}시간)이 자동으로 반영되었습니다.`;
+    }
+  }
+
+  async function runChainSettle() {
+    const box = document.getElementById('chainResult');
+    const ledger = document.getElementById('ledger');
+
+    if (!contract) {
+      box.innerHTML = `
+        <div class="result-item violation">
+          <span class="icon">⚠</span>
+          <div>
+            <div class="title">지갑이 연결되지 않았습니다</div>
+            <div class="desc">먼저 "지갑 연결" 버튼을 눌러 MetaMask를 연결하세요.</div>
+          </div>
+        </div>
+      `;
+      box.classList.add('show');
+      return;
+    }
+
+    const workerAddress = document.getElementById('workerAddress').value.trim();
+    const wage = BigInt(document.getElementById('chainWage').value || 0);
+    const hours = BigInt(document.getElementById('chainHours').value || 0);
+
+    // 주소를 보내기 전에 먼저 검증한다. 비워두거나 잘못 붙여넣은 경우
+    // ethers 내부 에러로 넘어가면 원인을 알기 어려우므로, 여기서 명확히 안내한다.
+    if (!ethers.isAddress(workerAddress)) {
+      box.innerHTML = `
+        <div class="result-item violation">
+          <span class="icon">⚠</span>
+          <div>
+            <div class="title">근로자 지갑 주소를 입력해 주세요</div>
+            <div class="desc">0x로 시작하는 42자 주소여야 합니다. 현재 값: "${workerAddress || '(비어 있음)'}"</div>
+          </div>
+        </div>
+      `;
+      box.classList.add('show');
+      return;
+    }
+
+    box.innerHTML = `
+      <div class="result-item ok">
+        <span class="icon">⏳</span>
+        <div>
+          <div class="title">트랜잭션 전송 중...</div>
+          <div class="desc">MetaMask에서 트랜잭션을 승인해 주세요.</div>
+        </div>
+      </div>
+    `;
+    box.classList.add('show');
+
+    try {
+      const [basePay, holidayPay, totalPay] = await contract.calculateTotalPay(hours, wage);
+
+      const tx = await contract.settleWage(workerAddress, hours, wage, {
+        value: totalPay,
+      });
+      const receipt = await tx.wait();
+
+      const employerAddress = await signer.getAddress();
+      const disputeStatusAfter = await contract.getDisputeStatus(employerAddress, workerAddress);
+      const wasEscrowed = disputeStatusAfter.disputed;
+
+      box.innerHTML = wasEscrowed
+        ? `
+        <div class="result-item violation">
+          <span class="icon">🔒</span>
+          <div>
+            <div class="title">에스크로로 자동 전환됨: 총 ${totalPay.toString()}원</div>
+            <div class="desc">이 고용주-근로자 관계는 분쟁 신고 상태라, 근로자에게 직접 송금되지 않고 컨트랙트에 보관됩니다. 관리자 승인(에스크로 해제) 전까지 지급되지 않습니다. 블록 #${receipt.blockNumber}</div>
+          </div>
+        </div>
+      `
+        : `
+        <div class="result-item ok">
+          <span class="icon">✓</span>
+          <div>
+            <div class="title">온체인 정산 완료: 총 ${totalPay.toString()}원</div>
+            <div class="desc">기본급 ${basePay.toString()}원 + 주휴수당 ${holidayPay.toString()}원 · 블록 #${receipt.blockNumber}</div>
+          </div>
+        </div>
+      `;
+
+      const time = new Date().toLocaleString('ko-KR');
+      const entry = document.createElement('div');
+      entry.className = 'ledger-item';
+      entry.innerHTML = `
+        <div class="row1"><span>${time}</span><span class="amount">${totalPay.toString()}원</span></div>
+        <div class="hash">tx: ${receipt.hash}</div>
+      `;
+      ledger.prepend(entry);
+    } catch (err) {
+      const reason = err.reason || err.shortMessage || err.message || String(err);
+      box.innerHTML = `
+        <div class="result-item violation">
+          <span class="icon">⚠</span>
+          <div>
+            <div class="title">트랜잭션 실패</div>
+            <div class="desc">${reason}</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // AI가 판정한 불공정 확률을 온체인에 신고한다 (worker 역할로 연결된 지갑이 호출).
+  // 임계값(60%) 이상이면 컨트랙트가 해당 고용주-근로자 관계를 분쟁 상태로 전환한다.
+  async function runFlagDispute() {
+    const box = document.getElementById('disputeResult');
+
+    if (!contract) {
+      box.innerHTML = `
+        <div class="result-item violation"><span class="icon">⚠</span>
+          <div><div class="title">지갑이 연결되지 않았습니다</div>
+          <div class="desc">먼저 [블록체인 자동 정산] 섹션에서 지갑을 연결하세요.</div></div>
+        </div>`;
+      box.classList.add('show');
+      return;
+    }
+    if (!lastDocumentHash) {
+      box.innerHTML = `
+        <div class="result-item violation"><span class="icon">⚠</span>
+          <div><div class="title">먼저 AI 위반 탐지를 실행하세요</div>
+          <div class="desc">[AI 위반 탐지 실행]을 눌러 이미지에서 텍스트를 인식하고 불공정 확률을 계산한 뒤 신고할 수 있습니다.</div></div>
+        </div>`;
+      box.classList.add('show');
+      return;
+    }
+
+    const employerAddress = document.getElementById('disputeEmployerAddress').value.trim();
+    if (!ethers.isAddress(employerAddress)) {
+      box.innerHTML = `
+        <div class="result-item violation"><span class="icon">⚠</span>
+          <div><div class="title">신고 대상 고용주 주소를 입력해 주세요</div>
+          <div class="desc">0x로 시작하는 42자 주소여야 하며, <b>등록된 고용주</b>여야 합니다.</div></div>
+        </div>`;
+      box.classList.add('show');
+      return;
+    }
+
+    box.innerHTML = `<div class="result-item ok"><span class="icon">⏳</span><div><div class="title">트랜잭션 전송 중...</div><div class="desc">MetaMask에서 승인해 주세요.</div></div></div>`;
+    box.classList.add('show');
+
+    try {
+      const tx = await contract.flagDispute(employerAddress, lastDocumentHash, lastDisputeScoreBps);
+      const receipt = await tx.wait();
+
+      const becameDisputed = lastDisputeScoreBps >= 6000;
+      box.innerHTML = `
+        <div class="result-item ${becameDisputed ? 'violation' : 'ok'}">
+          <span class="icon">${becameDisputed ? '🔒' : '✓'}</span>
+          <div>
+            <div class="title">${becameDisputed ? '분쟁 신고 완료 — 이 고용주와의 정산은 이제 에스크로로 전환됩니다' : '판정 기록 완료 (임계값 미만이라 분쟁 전환은 안 됨)'}</div>
+            <div class="desc">문서 해시 ${lastDocumentHash.slice(0, 18)}..., 불공정 확률 ${(lastDisputeScoreBps / 100).toFixed(0)}% · tx: ${receipt.hash.slice(0, 18)}... · 블록 #${receipt.blockNumber}</div>
+          </div>
+        </div>
+      `;
+      await checkDisputeStatus();
+    } catch (err) {
+      const reason = err.reason || err.shortMessage || err.message || String(err);
+      box.innerHTML = `<div class="result-item violation"><span class="icon">⚠</span><div><div class="title">트랜잭션 실패</div><div class="desc">${reason}</div></div></div>`;
+    }
+  }
+
+  // 현재 employer-worker 쌍의 분쟁/에스크로 상태를 조회해서 화면에 표시한다.
+  async function checkDisputeStatus() {
+    const statusBox = document.getElementById('disputeStatusBox');
+    if (!contract) {
+      statusBox.innerHTML = `<p style="font-size:13px; color:var(--text-dim);">지갑을 먼저 연결하세요.</p>`;
+      return;
+    }
+    try {
+      const employerAddress = document.getElementById('disputeEmployerAddress').value.trim();
+      const workerAddress = document.getElementById('releaseWorkerAddress').value.trim();
+      if (!ethers.isAddress(employerAddress) || !ethers.isAddress(workerAddress)) {
+        statusBox.innerHTML = `<p style="font-size:13px; color:var(--text-dim);">조회할 고용주/근로자 주소를 둘 다 입력하세요 (0x로 시작하는 42자).</p>`;
+        return;
+      }
+      const status = await contract.getDisputeStatus(employerAddress, workerAddress);
+
+      statusBox.innerHTML = `
+        <div class="result-item ${status.disputed ? 'violation' : 'ok'}">
+          <span class="icon">${status.disputed ? '🔒' : '✓'}</span>
+          <div>
+            <div class="title">${status.disputed ? '분쟁 상태 (에스크로 잠김)' : '분쟁 없음 (정상 정산 가능)'}</div>
+            <div class="desc">
+              고용주: ${employerAddress.slice(0, 8)}... / 근로자: ${workerAddress.slice(0, 8)}...<br>
+              마지막 신고 점수: ${(Number(status.unfairScoreBps) / 100).toFixed(0)}% · 에스크로 보관액: ${status.escrowed.toString()}원
+            </div>
+          </div>
+        </div>
+      `;
+    } catch (err) {
+      statusBox.innerHTML = `<p style="font-size:13px; color:var(--danger);">조회 실패: ${err.message || err}</p>`;
+    }
+  }
+
+  // 관리자(admin)만 호출 가능 — 에스크로에 보관된 금액을 근로자에게 지급하고 분쟁 상태를 해제한다.
+  async function runReleaseEscrow() {
+    const box = document.getElementById('releaseResult');
+    if (!contract) {
+      box.innerHTML = `<div class="result-item violation"><span class="icon">⚠</span><div><div class="title">지갑이 연결되지 않았습니다</div></div></div>`;
+      box.classList.add('show');
+      return;
+    }
+
+    const employerAddress = document.getElementById('disputeEmployerAddress').value.trim();
+    const workerAddress = document.getElementById('releaseWorkerAddress').value.trim();
+
+    if (!ethers.isAddress(employerAddress) || !ethers.isAddress(workerAddress)) {
+      box.innerHTML = `
+        <div class="result-item violation">
+          <span class="icon">⚠</span>
+          <div>
+            <div class="title">고용주/근로자 주소를 둘 다 입력해 주세요</div>
+            <div class="desc">0x로 시작하는 42자 주소여야 합니다.</div>
+          </div>
+        </div>
+      `;
+      box.classList.add('show');
+      return;
+    }
+
+    box.innerHTML = `<div class="result-item ok"><span class="icon">⏳</span><div><div class="title">트랜잭션 전송 중...</div><div class="desc">admin 계정으로 연결되어 있어야 성공합니다.</div></div></div>`;
+    box.classList.add('show');
+
+    try {
+      const tx = await contract.releaseEscrow(employerAddress, workerAddress);
+      const receipt = await tx.wait();
+      box.innerHTML = `
+        <div class="result-item ok">
+          <span class="icon">✓</span>
+          <div>
+            <div class="title">에스크로 해제 완료 — 근로자에게 지급됨</div>
+            <div class="desc">tx: ${receipt.hash.slice(0, 18)}... · 블록 #${receipt.blockNumber}</div>
+          </div>
+        </div>
+      `;
+      await checkDisputeStatus();
+    } catch (err) {
+      const reason = err.reason || err.shortMessage || err.message || String(err);
+      box.innerHTML = `<div class="result-item violation"><span class="icon">⚠</span><div><div class="title">트랜잭션 실패</div><div class="desc">${reason}</div></div></div>`;
+    }
+  }
+</script>
+
+</body>
+</html>
